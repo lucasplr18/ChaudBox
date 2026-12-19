@@ -1,13 +1,21 @@
 {
+ "id": "./",
  "name": "Chaudbox",
  "short_name": "Chaudbox",
+ "description": "Calculs et aide-mémoire de chaudronnerie, tuyauterie et soudure : développés, piquages, pliage, brides, réglages de soudage, niveau, traçabilité.",
  "lang": "fr",
+ "dir": "ltr",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
  "background_color": "#f4f2ee",
  "theme_color": "#23272b",
+ "categories": [
+  "productivity",
+  "utilities",
+  "education"
+ ],
  "icons": [
   {
    "src": "icon-192.png",
@@ -18,7 +26,13 @@
    "src": "icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
-   "purpose": "any maskable"
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }
