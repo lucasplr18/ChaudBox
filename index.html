@@ -4223,7 +4223,17 @@ function ocrParse(txt){const lines=txt.split(/\n+/).map(l=>l.replace(/\s+/g,' ')
  const kw=(re)=>{const r=U.match(re);return r?r[1]:''};let coulee=kw(/(?:HEAT|COUL[EÉ]E|CHARGE|SCHMELZE|CAST|H\.?\s?N[O°]?\.?|CH\.?|H[:.])\s?(?:N[O°]\.?\s?)?:?\s?([A-Z0-9][A-Z0-9\-\/]{3,14})/),
   lot=kw(/(?:LOT|BATCH|LOS|FAB\.?|N[O°]\s?FAB)\s?(?:N[O°]\.?\s?)?:?\s?([A-Z0-9][A-Z0-9\-\/]{2,14})/);
  if(!coulee){const skip=[mat,norme,dim,lot].join(' ').replace(/\s/g,''),c=(U.match(/\b[A-Z0-9]{5,12}\b/g)||[]).filter(t=>(t.match(/\d/g)||[]).length>=3&&!skip.includes(t)&&!/^\d{4,5}$/.test(t)&&!/^(10204|10216|10217|10219|10210|10220|10255|10025|10028)/.test(t));coulee=c[0]||''}
- return{matiere:mat.replace(/\s/g,''),norme:norme.replace(/\s+/g,' '),dimensions:dim,coulee,lot,certificat:cert,brut:lines.join(' / ')}}
+ if(!lot){const r=U.match(/\bN[O°º]\.?\s?(\d{4,8})\b/);if(r&&r[1]!==coulee)lot=r[1]}
+ // type de produit
+ const nd=dim?dim.split(' x ').map(x=>parseFloat(x.replace(',','.'))):[];let type='';
+ if(/\b(T[OÔ]LE|PLATE|BLECH|SHEET|PLAQUE)\b/.test(U)||(nd.length===3&&nd[0]<100&&nd[1]>=500))type='Tôle';
+ else if(/\b(IPE|IPN|HEA|HEB|HEM|UPN|UPE|UAP|CORNI[EÈ]RE|PROFIL[EÉ]?)\b/.test(U))type='Profilé';
+ else if(/\b(BRIDE|FLANGE|COUDE|ELBOW|R[EÉ]DUCTION|REDUCER)\b/.test(U))type='Bride / raccord';
+ else if(/\b(ROND|BARRE|BAR)\b/.test(U))type='Barre';
+ else if(/\b(TUBE|PIPE|ROHR)\b/.test(U)||/\b1021[0-9]|10255|10305\b/.test(U)||nd.length===2)type='Tube';
+ // fabricant : début de la première ligne, avant la première norme, nuance ou cote
+ let fab='';{const l0=(lines[0]||'').toUpperCase(),cut=l0.search(/\b(EN|NF|DIN|ISO|ASTM|ASME|API|TUBE|T[OÔ]LE|PIPE)\b|\b[A-Z]{0,3}\d/),h=(cut<0?l0:l0.slice(0,cut)).replace(/[^A-ZÀ-Ü&\.\-' ]/g,'').replace(/\s+/g,' ').trim();if(h.length>=3&&h.length<=32&&!/^(HEAT|LOT|COUL)/.test(h))fab=h}
+ return{type,fabricant:fab,matiere:mat.replace(/\s/g,''),norme:norme.replace(/\s+/g,' '),dimensions:dim,coulee,lot,certificat:cert,brut:lines.join(' / ')}}
 async function traOcrLocal(img){const box=s=>{TR.ocr=s;const el=document.querySelector('#tr_box .ocrst');if(el)el.textContent=s;else traDraw()};
  TPROG=m=>{if(m.status==='recognizing text')box('Lecture du marquage… '+Math.round(m.progress*100)+' %');else if(/load|initiali/.test(m.status))box('Préparation de la lecture (téléchargé une seule fois)… '+Math.round((m.progress||0)*100)+' %')};
  box('Préparation de la lecture…');const w=await tessWorker(),{data}=await w.recognize(ocrPrep(img));TPROG=null;return ocrParse(data.text||'')}
