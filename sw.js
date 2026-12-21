@@ -1,5 +1,5 @@
 // Chaudbox · fonctionnement hors ligne (version installée depuis le navigateur)
-const V='chaudbox-1.0.0-78bf77f3';
+const V='chaudbox-1.0.0-0c264b2a';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','confidentialite.html','mentions.html',
  'lib/jetbrains-mono-latin-500-normal.woff2','lib/jetbrains-mono-latin-700-normal.woff2','lib/jetbrains-mono-latin-ext-500-normal.woff2','lib/jetbrains-mono-latin-ext-700-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
