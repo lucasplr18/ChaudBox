@@ -1,6 +1,6 @@
 // Chaudbox · fonctionnement hors ligne (version installée depuis le navigateur)
-const V='chaudbox-1.0.0-cc136b97';
-const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','confidentialite.html','mentions.html',
+const V='chaudbox-1.0.0-124da4e7';
+const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png','icon-maskable-512.png','confidentialite.html','mentions.html','conditions.html',
  'lib/jetbrains-mono-latin-500-normal.woff2','lib/jetbrains-mono-latin-700-normal.woff2','lib/jetbrains-mono-latin-ext-500-normal.woff2','lib/jetbrains-mono-latin-ext-700-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
