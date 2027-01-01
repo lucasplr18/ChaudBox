@@ -1060,6 +1060,12 @@ main.tool,.rows .row,.recent,.panel,.search,.qc{-webkit-backdrop-filter:none;bac
 :root[data-fx]::view-transition-old(fxbar){animation:fxO .16s ease both}
 :root[data-fx]::view-transition-new(fxbar){animation:fxI .3s ease .06s both}
 :root[data-fx]::view-transition-group(fxmain){z-index:1;overflow:clip}
+/* grand dessin de la catégorie : à part, sinon son haut est coupé avec la page pendant le passage */
+:root[data-fx] #main .catwm{view-transition-name:fxwm}
+:root[data-fx]::view-transition-group(fxwm){z-index:0}
+:root[data-fx]::view-transition-old(fxwm){animation:fxWo .2s cubic-bezier(.4,0,.8,.6) both}
+:root[data-fx]::view-transition-new(fxwm){animation:fxI .24s ease .06s both,fxWi .62s var(--spg) .06s both}
+@keyframes fxWo{to{opacity:0;transform:translateX(calc(var(--fxs,0)*-16px))}}@keyframes fxWi{from{transform:translateX(calc(var(--fxs,0)*26px))}}
 :root[data-fx]::view-transition-old(fxmain),:root[data-fx]::view-transition-new(fxmain){width:100%;height:auto;inset:0 auto auto 0}
 :root[data-fx=open]::view-transition-old(fxmain){animation:fxO .2s ease both}
 :root[data-fx=open]::view-transition-new(fxmain){animation:fxI .22s ease both}
@@ -1431,7 +1437,7 @@ function fxRoute(){const c=FXC;FXC=null;if(FXP)return;const to=location.hash||'#
  let kind=dt>df&&inM&&el.dataset.go===to&&fxVis(el.getBoundingClientRect())&&dt>=2?'open':dt<df&&el&&el.matches('[data-back]')?'back':el&&el.closest('#tabs')||dt<=1&&df<=1?'tab':dt>=df?'push':'pop',A,B,row=null,done=0;
  const ix=[...document.querySelectorAll('#tabs .tab')].findIndex(b=>b.classList.contains('on'));
  R.dataset.fx=kind;if(kind==='open'){A=rr(el);el.style.viewTransitionName='fxmain'}else{A=mr();main.style.viewTransitionName='fxmain'}
- const clr=()=>{if(done)return;done=1;AN.forEach(a=>a.cancel());if(FXT===t)FXT=null;if(!FXT)delete R.dataset.fx;main.style.viewTransitionName='';if(row)row.style.viewTransitionName=''};
+ const clr=()=>{if(done)return;done=1;AN.forEach(a=>a.cancel());if(FXT===t)FXT=null;if(!FXT){delete R.dataset.fx;R.style.removeProperty('--fxs')}main.style.viewTransitionName='';if(row)row.style.viewTransitionName=''};
  let t;const AN=[];FXP=1;const up=()=>{FXP=0;OPT=null;if(kind==='open')el.style.viewTransitionName='';else main.style.viewTransitionName='';route();
   if(kind==='back'){row=fxRow(fr);if(row){row.style.viewTransitionName='fxmain';B=rr(row)}else{kind=R.dataset.fx='pop'}}
   if(kind!=='back'){main.style.viewTransitionName='fxmain';B=mr()}};
@@ -1440,7 +1446,7 @@ function fxRoute(){const c=FXC;FXC=null;if(FXP)return;const to=location.hash||'#
  t.ready.then(()=>{const an=(p,k,d,e,x)=>{AN.push(R.animate(k,Object.assign({duration:d,easing:e,fill:'both',pseudoElement:`::view-transition-${p}(fxmain)`},x||{})))},K=(q,rad)=>({transform:`translate(${q.x}px,${q.y}px)`,width:q.w+'px',height:q.h+'px',borderRadius:rad});
   if(kind==='open'||kind==='back'){const o=kind==='open',rd=(o?A:B).r||'22px',big=wd?'26px':'26px 26px 0px 0px';
    an('group',o?[K(A,rd),K(B,big)]:[K(A,big),K(B,rd)],FXD.sp,FXE('sp'));an('group',[{backgroundColor:'var(--fxbg)'},{backgroundColor:'var(--fxbg)',offset:.62},{backgroundColor:'transparent'}],FXD.sp,'linear');if(!o&&A.o)an('old',[{transform:`translateY(${A.o}px)`},{transform:`translateY(${A.o}px)`}],FXD.sp,'linear')}
-  else{const jx=[...document.querySelectorAll('#tabs .tab')].findIndex(b=>b.classList.contains('on')),s=kind==='pop'?-1:kind==='push'?1:Math.sign(jx-ix)||1,W=kind==='tab'?26:Math.min(innerWidth*.34,150),q=[K(B,'26px 26px 0px 0px')];an('group',[q[0],q[0]],FXD.sp,'linear');
+  else{const jx=[...document.querySelectorAll('#tabs .tab')].findIndex(b=>b.classList.contains('on')),s=kind==='pop'?-1:kind==='push'?1:Math.sign(jx-ix)||1,W=kind==='tab'?26:Math.min(innerWidth*.34,150),q=[K(B,'26px 26px 0px 0px')];R.style.setProperty('--fxs',s);an('group',[q[0],q[0]],FXD.sp,'linear');
    an('old',[{opacity:1,transform:`translate(0,${A.o+A.y-B.y}px)`},{opacity:0,transform:`translate(${-s*W*.6}px,${A.o+A.y-B.y}px)`}],kind==='tab'?110:200,'cubic-bezier(.4,0,.8,.6)');
    an('new',[{opacity:0,transform:`translate(${s*W}px,0)`},{opacity:1,offset:.32},{opacity:1,transform:'none'}],FXD.spg,FXE('spg'),{delay:kind==='tab'?60:40})}}).catch(()=>{})}
 // un appui pendant le passage n'est jamais perdu : on finit l'animation et on le donne au bouton qui est dessous
@@ -3649,7 +3655,7 @@ if(CBN()){const oc=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype
 // hors ligne pour la version installée (PWA)
 if(window.CB_LIB&&!window.Capacitor&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 // ---- sauvegarde / restauration des données locales
-const APPV='1.0.0',APPD='2026-12-27';
+const APPV='1.0.0',APPD='2026-12-29';
 const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
 async function bkMake(){const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cb_'))ls[k]=localStorage.getItem(k)}
  const out={app:'chaudbox',format:1,version:APPV,date:new Date().toISOString(),ls,plans:[],files:[]};
